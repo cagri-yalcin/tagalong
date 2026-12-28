@@ -4,8 +4,8 @@ import { goes, keep, siteOf } from "./cookies.js";
 const OTHER = "https://other.test/";
 
 export function look(line, from) {
-  const kept = keep(line, from), firefox = keep(line, from, "firefox");
-  if (kept.no) return { no: kept.no, firefox: firefox.no ? null : "Firefox keeps it." };
+  const kept = keep(line, from);
+  if (kept.no) return kept;
   const c = kept.cookie, url = new URL(from), site = siteOf(url.hostname);
   const inside = c.path === "/" ? "/" : c.path; // an address that the path allows
   const home = `${url.protocol}//${c.host}${inside}`, https = c.secure || url.protocol === "https:" ? `https://${c.host}${inside}` : home;
@@ -28,7 +28,7 @@ export function look(line, from) {
     trip("part", "A picture, script or frame on another website", { to: https, how: "part", from: OTHER }, "Your server can tell who is looking at the other website. Needed for things that are built into other sites.", "Other websites can load your pictures, but you do not learn who is looking."),
     trip("script", "JavaScript on your pages", { to: https, how: "script" }, "Any script on the page can read it and send it away, also one from an advertiser or a hacked package.", "The browser still sends it with every request."),
   ];
-  return { cookie: c, trips, notes: c.notes, firefox: firefox.no ? `Firefox does not keep it: ${firefox.no}` : null, life: life(c) };
+  return { cookie: c, trips, notes: c.notes, life: life(c) };
 }
 
 function life(c) {

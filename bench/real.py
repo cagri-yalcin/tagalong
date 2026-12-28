@@ -149,10 +149,13 @@ def asks(r: random.Random, setter: str) -> list[dict]:
     return out
 
 
+HEURISTICS = ["recently_visited", "navigation", "redirect", "opened_window_after_interaction", "window_open"]
 FIREFOX = {
     # Playwright switches the cookie protection off that everybody else has.
     "network.cookie.cookieBehavior": 5,
     "network.cookie.CHIPS.enabled": True,
+    # For a while, Firefox lifts it between two websites that somebody has just gone to and fro between.
+    **{f"privacy.restrict3rdpartystorage.heuristic.{x}": False for x in HEURISTICS},
     # Firefox asks the visitor before a form goes from https to http.
     "security.warn_submit_secure_to_insecure": False,
 }

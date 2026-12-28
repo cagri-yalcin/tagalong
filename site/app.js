@@ -33,12 +33,12 @@ function show() {
   const l = look(line, from);
   if (l.no) {
     $("answer").textContent = "It goes nowhere. The browser throws it away.";
-    $("more").textContent = [l.no, l.firefox, "Nothing tells the server."].filter(Boolean).join(" ");
+    $("more").textContent = `${l.no} Nothing tells the server.`;
     return;
   }
   const along = l.trips.filter((t) => t.yes).length;
   $("answer").textContent = `It goes along in ${along} of ${l.trips.length} cases.`;
-  $("more").textContent = [...l.notes, l.firefox].filter(Boolean).join(" ");
+  $("more").textContent = l.notes.join(" ");
   for (const t of l.trips) {
     const li = make("li", "", t.yes ? "yes" : "no");
     li.append(make("h3", t.name), make("p", t.yes ? "Goes along" : "Stays home", "word"));

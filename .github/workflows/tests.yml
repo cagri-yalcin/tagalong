@@ -50,7 +50,7 @@ jobs:
           python -m pip install playwright
           playwright install --with-deps "$BROWSER"
       - name: Random cookies, new ones on every push
-        run: python bench/real.py --browser "$BROWSER" --groups 60 --seed "$GITHUB_RUN_NUMBER"
+        run: python bench/real.py --browser "$BROWSER" --groups 100 --seed "$GITHUB_RUN_NUMBER"
 
   page:
     name: the page in Chromium

@@ -30,11 +30,8 @@ export function parse(line) {
 
 const KNOWN = ["domain", "path", "secure", "httponly", "samesite", "partitioned", "max-age", "expires", "priority"];
 
-/**
- * What the browser keeps of this line when the page at `from` sends it: { cookie } or { no: why }.
- * browser: "chromium" or "firefox".
- */
-export function keep(line, from, browser = "chromium") {
+/** What the browser keeps of this line when the page at `from` sends it: { cookie } or { no: why }. The same in Chromium and Firefox. */
+export function keep(line, from) {
   const url = new URL(from), p = parse(line), host = url.hostname, secure = url.protocol === "https:";
   const no = (why) => ({ no: why });
   if (/[\0-\x08\x0a-\x1f\x7f]/.test(line)) return no("There is a control character in it.");
@@ -67,10 +64,7 @@ export function keep(line, from, browser = "chromium") {
 
   if (c.secure && !secure) return no("A page without https cannot set a cookie that is Secure.");
   if (c.sameSite === "none" && !c.secure) return no("SameSite=None needs Secure too.");
-  if (c.partitioned && !c.secure) {
-    if (browser !== "firefox") return no("Partitioned needs Secure too.");
-    c.partitioned = false;
-  }
+  if (c.partitioned && !c.secure) return no("Partitioned needs Secure too.");
   const lower = (p.name || p.value).toLowerCase();
   const starts = (x) => lower.startsWith(x);
   if (!p.name && (starts("__secure-") || starts("__host-") || starts("__http-"))) return no("Without a name, the value may not look like a name that starts with __Host- or __Secure-.");
@@ -95,7 +89,7 @@ const underPath = (path, want) => path === want || (path.startsWith(want) && (wa
 /**
  * Does the cookie go along with this request? { yes } or { no: why }.
  * how: "open" (typed in, or a bookmark), "link", "post" (a form), "part" (picture, script, fetch), "frame", "script" (document.cookie)
- * from: the page that makes the request. fresh: the cookie was set less than two minutes ago.
+ * from: the page that makes the request. browser: "chromium" or "firefox". fresh: the cookie was set less than two minutes ago.
  */
 export function goes(c, { to, how = "open", from = null, fresh = false }, browser = "chromium") {
   const url = new URL(to), page = from && new URL(from);
