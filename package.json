@@ -1,0 +1,14 @@
+{
+  "name": "tagalong",
+  "version": "0.1.0",
+  "description": "Where does the browser take your cookie? Subdomains, http, links, forms and pictures on other websites.",
+  "type": "module",
+  "bin": { "tagalong": "bin/tagalong.mjs" },
+  "files": ["bin", "site/cookies.js", "site/suffixes.js", "site/trips.js"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "repository": "github:cagri-yalcin/tagalong",
+  "author": "İbrahim Çağrı Yalçın",
+  "license": "MIT",
+  "private": true
+}

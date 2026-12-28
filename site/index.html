@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TagAlong: where does your cookie go?</title>
+<meta name="description" content="Paste a Set-Cookie line and see where the browser takes it: subdomains, http, links, forms and pictures on other websites. Checked with real browsers.">
+<meta property="og:title" content="Where does your login cookie go?">
+<meta property="og:description" content="Paste a Set-Cookie line and see where the browser takes it along, and where it stays home.">
+<meta property="og:image" content="https://cagri-yalcin.github.io/tagalong/card.png">
+<meta property="og:url" content="https://cagri-yalcin.github.io/tagalong/">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8 5 3h10v10H5z' fill='%23321005'/%3E%3Ccircle cx='5.6' cy='8' r='1.5' fill='%23ff9a4d'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Where does your login cookie go?</h1>
+  <p class="lead">The browser takes a cookie along by itself, to more places than you may think. A few words at the end of one line decide which.</p>
+
+  <div class="ask">
+    <label for="line">The Set-Cookie line, with a made-up value</label>
+    <textarea id="line" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <label for="from">The page that sends it</label>
+    <input id="from" value="https://shop.example.com/account/login" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="url">
+    <fieldset id="examples"><legend>Try</legend></fieldset>
+    <p id="stay">It stays in this page and is sent nowhere. You find the line in your browser: F12, Network, click the first entry, Response Headers.</p>
+  </div>
+  <noscript><p>This page works the answer out in your browser and needs JavaScript for it.</p></noscript>
+
+  <section aria-labelledby="answer">
+    <div aria-live="polite"><h2 id="answer"></h2><p id="more"></p></div>
+    <ul id="trips"></ul>
+    <p id="life"></p>
+  </section>
+
+  <section id="better" aria-labelledby="best">
+    <h2 id="best">For a login, keep it close</h2>
+    <p id="say"></p>
+    <div class="code"><code id="login"></code><button type="button" id="copy">Copy</button></div>
+  </section>
+
+  <section class="facts" aria-labelledby="know">
+    <h2 id="know">What people get the wrong way round</h2>
+    <dl>
+      <div><dt>Domain makes it wider</dt><dd><code>Domain=example.com</code> looks like a limit. It is the opposite: without it only the one host gets the cookie, with it every subdomain does.</dd></div>
+      <div><dt>Subdomains are not “another site”</dt><dd><code>SameSite</code> does not hold back <code>blog.example.com</code>. For the browser it is the same site as <code>shop.example.com</code>. So <code>SameSite=Strict</code> does not help against a hacked blog.</dd></div>
+      <div><dt>HttpOnly has nothing to do with http</dt><dd>It hides the cookie from scripts. <code>Secure</code> is the one that asks for https.</dd></div>
+      <div><dt>Without Path, it depends on the page</dt><dd>A cookie from <code>/account/login</code> goes only to addresses under <code>/account</code>. Write <code>Path=/</code> if you mean everywhere.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How it knows</h2>
+    <p id="proof">A server set random cookies in a real Chromium and a real Firefox, and wrote down which of them came back: on other pages, on subdomains, by links, forms, pictures and frames. This page has to say the same for every one.</p>
+    <p>Safari is not measured. It keeps cookies back from pictures, scripts and frames on other websites, whatever the line says. Browser settings and extensions can hold back more. The <a href="https://github.com/cagri-yalcin/tagalong">command line version</a> looks at all cookies that an address sends.</p>
+  </section>
+</main>
+<footer><p>By <a href="https://github.com/cagri-yalcin">İbrahim Çağrı Yalçın</a>, developed with Claude (AI). MIT licence.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
