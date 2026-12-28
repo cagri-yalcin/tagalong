@@ -53,7 +53,7 @@ Set-Cookie: __Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax
 
 `bench/real.py` runs a small server that plays all the websites. It sets random cookies in a real browser. The browser then opens pages, follows links, sends forms and loads pictures and frames between the sites, and the server writes down which cookies came along. This tool has to say the same for each.
 
-In the largest run so far, Chromium made 320,000 decisions about 16,000 cookies, and all were as this tool said.
+In the largest run so far, Chromium made 320,000 decisions about 16,000 cookies, and all were as this tool said. The checks on GitHub measured 80,000 more with Firefox 162, again without a difference.
 
 Every push does it again in Chromium and Firefox with new cookies.
 
