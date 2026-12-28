@@ -68,6 +68,11 @@ class Site(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, *_: object) -> None:
+        pass  # a browser that hangs up in the middle
+
+
 def cookie(r: random.Random, n: int, host: str) -> str:
     name = (
         r.choice(["", "", "", "", "", "", "__Host-", "__Secure-", "__host-", "__SECURE-", "__Http-", "__Host-Http-"])
@@ -187,7 +192,7 @@ def main() -> None:
     p.add_argument("--groups", type=int, default=20)
     p.add_argument("--seed", type=int, default=1)
     a = p.parse_args()
-    faulthandler.dump_traceback_later(200, exit=True)
+    faulthandler.dump_traceback_later(900, exit=True)
     r = random.Random(a.seed)
     with tempfile.TemporaryDirectory() as d:
         pem = f"{d}/pem"
@@ -195,16 +200,16 @@ def main() -> None:
         subprocess.run([*make, "-keyout", pem, "-out", f"{d}/crt"], check=True, capture_output=True)
         Site.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         Site.tls.load_cert_chain(f"{d}/crt", pem)
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+    server = Server(("127.0.0.1", 0), Site)
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     groups, want = [], []
     with sync_playwright() as play:
-        options = (
-            {"args": ["--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable"]}
-            if a.browser == "chromium"
-            else {}
-        )
+        options = {
+            "chromium": {"args": ["--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable"]},
+            # Firefox asks the visitor before a form goes from https to http.
+            "firefox": {"firefox_user_prefs": {"security.warn_submit_secure_to_insecure": False}},
+        }[a.browser]
         browser = getattr(play, a.browser).launch(proxy={"server": f"http://127.0.0.1:{server.server_port}"}, **options)
         version = browser.version
         for g in range(a.groups):
