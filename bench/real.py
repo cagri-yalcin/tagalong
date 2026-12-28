@@ -149,6 +149,14 @@ def asks(r: random.Random, setter: str) -> list[dict]:
     return out
 
 
+FIREFOX = {
+    # Playwright switches the cookie protection off that everybody else has.
+    "network.cookie.cookieBehavior": 5,
+    "network.cookie.CHIPS.enabled": True,
+    # Firefox asks the visitor before a form goes from https to http.
+    "security.warn_submit_secure_to_insecure": False,
+}
+
 DO = {
     "link": "u => { const a = document.createElement('a'); a.href = u; document.body.append(a); setTimeout(() => a.click()) }",
     "post": "u => { const f = document.createElement('form'); f.method = 'post'; f.action = u; document.body.append(f); setTimeout(() => f.submit()) }",
@@ -207,8 +215,7 @@ def main() -> None:
     with sync_playwright() as play:
         options = {
             "chromium": {"args": ["--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable"]},
-            # Firefox asks the visitor before a form goes from https to http.
-            "firefox": {"firefox_user_prefs": {"security.warn_submit_secure_to_insecure": False}},
+            "firefox": {"firefox_user_prefs": FIREFOX},
         }[a.browser]
         browser = getattr(play, a.browser).launch(proxy={"server": f"http://127.0.0.1:{server.server_port}"}, **options)
         version = browser.version

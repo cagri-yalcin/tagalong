@@ -67,11 +67,14 @@ export function keep(line, from, browser = "chromium") {
 
   if (c.secure && !secure) return no("A page without https cannot set a cookie that is Secure.");
   if (c.sameSite === "none" && !c.secure) return no("SameSite=None needs Secure too.");
-  if (c.partitioned && !c.secure) return no("Partitioned needs Secure too.");
+  if (c.partitioned && !c.secure) {
+    if (browser !== "firefox") return no("Partitioned needs Secure too.");
+    c.partitioned = false;
+  }
   const lower = (p.name || p.value).toLowerCase();
   const starts = (x) => lower.startsWith(x);
   if (!p.name && (starts("__secure-") || starts("__host-") || starts("__http-"))) return no("Without a name, the value may not look like a name that starts with __Host- or __Secure-.");
-  if (browser === "chromium" && (starts("__http-") || starts("__host-http-")) && !(c.secure && c.httpOnly)) return no(`A name that starts with ${starts("__http-") ? "__Http-" : "__Host-Http-"} needs Secure and HttpOnly.`);
+  if ((starts("__http-") || starts("__host-http-")) && !(c.secure && c.httpOnly)) return no(`A name that starts with ${starts("__http-") ? "__Http-" : "__Host-Http-"} needs Secure and HttpOnly.`);
   if (starts("__secure-") && !c.secure) return no("A name that starts with __Secure- needs Secure.");
   if (starts("__host-")) {
     if (!c.secure) return no("A name that starts with __Host- needs Secure.");
@@ -102,10 +105,12 @@ export function goes(c, { to, how = "open", from = null, fresh = false }, browse
   if (c.secure && url.protocol !== "https:") return no("secure", "it is Secure, so never without https");
   if (how === "script" && c.httpOnly) return no("httponly", "it is HttpOnly, so scripts cannot read it");
   if (how === "open" || how === "script" || !page) return { yes: true };
-  const foreign = site(page) !== site(url);
+  // For Chromium http and https are two websites, for Firefox they are one.
+  const foreign = browser === "firefox" ? siteOf(page.hostname) !== siteOf(url.hostname) : site(page) !== site(url);
   if (!foreign) return { yes: true };
   const top = how === "link" || how === "post";
   if (c.partitioned && !top) return no("partitioned", "it is Partitioned, so only inside your own pages");
+  if (browser === "firefox" && !top) return no("apart", "Firefox keeps the cookies of each website apart");
   if (c.sameSite === "none") return { yes: true };
   if (c.sameSite === "strict") return no("strict", "SameSite=Strict");
   if (c.sameSite === "unset" && browser === "firefox") return { yes: true, key: "unset" };
