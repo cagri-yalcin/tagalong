@@ -51,6 +51,8 @@ jobs:
           playwright install "$BROWSER"
       - name: Random cookies, new ones on every push
         run: python bench/real.py --browser "$BROWSER" --groups 100 --seed "$GITHUB_RUN_NUMBER"
+      - name: The cookies that Firefox once lost right after its start
+        run: python bench/real.py --browser "$BROWSER" --groups 5 --seed 8
 
   page:
     name: the page in Chromium

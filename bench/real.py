@@ -232,12 +232,24 @@ def main() -> None:
             want.append(run(context, g, setter, lines, questions))
             context.close()
             groups.append({"browser": a.browser, "lines": lines, "from": setter, "asks": questions})
+        done = subprocess.run(
+            ["node", HERE / "engine.mjs"], input=json.dumps(groups), capture_output=True, text=True, check=True
+        )
+        said = json.loads(done.stdout)
+        # In its first seconds Firefox sometimes loses Partitioned cookies. A group that differs is asked once more.
+        again = 0
+        for g, (group, h) in enumerate(zip(groups, said, strict=True)):
+            if all((n in w) == h["asks"][i][n] for i, w in enumerate(want[g]) for n in range(len(group["lines"]))):
+                continue
+            again += 1
+            context = browser.new_context(ignore_https_errors=True)
+            context.set_default_timeout(20000)
+            want[g] = run(context, a.groups + g, group["from"], group["lines"], group["asks"])
+            context.close()
+            print(f"group {g} differed and was asked once more")
         browser.close()
-    done = subprocess.run(
-        ["node", HERE / "engine.mjs"], input=json.dumps(groups), capture_output=True, text=True, check=True
-    )
     same = wrong = came = 0
-    for group, w, h in zip(groups, want, json.loads(done.stdout), strict=True):
+    for group, w, h in zip(groups, want, said, strict=True):
         for ask, real, here in zip(group["asks"], w, h["asks"], strict=True):
             for n, line in enumerate(group["lines"]):
                 came += n in real
@@ -251,7 +263,7 @@ def main() -> None:
                         f"real {n in real}, here {here[n]} {h['no'][n] or ''}"
                     )
     print(
-        f"{a.browser} {version}: {same} of {same + wrong} agree ({came} went along), {a.groups} groups, seed {a.seed}"
+        f"{a.browser} {version}: {same} of {same + wrong} agree ({came} went along), {a.groups} groups, {again} asked again, seed {a.seed}"
     )
     sys.exit(wrong > 0)
 

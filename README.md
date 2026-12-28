@@ -55,6 +55,8 @@ Set-Cookie: __Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax
 
 In the largest run so far, Chromium made 320,000 decisions about 16,000 cookies, and all were as this tool said. The checks on GitHub measured 80,000 more with Firefox 162, again without a difference.
 
+Twice, Firefox lost one or two `Partitioned` cookies of the very first group after its start. I do not know why. A group that differs is therefore asked once more, and only a difference that stays counts. The output says how often that happened.
+
 Every push does it again in Chromium and Firefox with new cookies.
 
 ## Limits
