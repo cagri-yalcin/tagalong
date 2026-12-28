@@ -9,6 +9,7 @@ pictures and frames between the sites, and the server writes down which cookies 
 
 import argparse
 import base64
+import faulthandler
 import http.server
 import json
 import pathlib
@@ -144,10 +145,10 @@ def asks(r: random.Random, setter: str) -> list[dict]:
 
 
 DO = {
-    "link": "u => { const a = document.createElement('a'); a.href = u; document.body.append(a); a.click() }",
-    "post": "u => { const f = document.createElement('form'); f.method = 'post'; f.action = u; document.body.append(f); f.submit() }",
-    "part": "u => new Promise(d => { const i = new Image(); i.onload = i.onerror = d; i.src = u + '&as=gif' })",
-    "frame": "u => new Promise(d => { const i = document.createElement('iframe'); i.onload = d; i.src = u; document.body.append(i) })",
+    "link": "u => { const a = document.createElement('a'); a.href = u; document.body.append(a); setTimeout(() => a.click()) }",
+    "post": "u => { const f = document.createElement('form'); f.method = 'post'; f.action = u; document.body.append(f); setTimeout(() => f.submit()) }",
+    "part": "u => { new Image().src = u + '&as=gif' }",
+    "frame": "u => { const i = document.createElement('iframe'); i.src = u; document.body.append(i) }",
 }
 
 
@@ -168,11 +169,13 @@ def run(context, group: int, setter: str, lines: list[str], questions: list[dict
             out.append(names(page.evaluate("document.cookie") if a["how"] == "script" else SEEN[key]))
             continue
         page.goto(a["from"])
+        page.evaluate(DO[a["how"]], to)
+        for _ in range(400):  # until the server has seen it
+            if key in SEEN:
+                break
+            page.wait_for_timeout(25)
         if a["how"] in ("link", "post"):
-            with page.expect_navigation(url=lambda u, to=to: u == to):
-                page.evaluate(DO[a["how"]], to)
-        else:
-            page.evaluate(DO[a["how"]], to)
+            page.wait_for_url(to)
         out.append(names(SEEN[key]))
     page.close()
     return out
@@ -184,6 +187,7 @@ def main() -> None:
     p.add_argument("--groups", type=int, default=20)
     p.add_argument("--seed", type=int, default=1)
     a = p.parse_args()
+    faulthandler.dump_traceback_later(200, exit=True)
     r = random.Random(a.seed)
     with tempfile.TemporaryDirectory() as d:
         pem = f"{d}/pem"
@@ -209,6 +213,7 @@ def main() -> None:
             lines = [cookie(r, n, host) for n in range(40)]
             questions = asks(r, setter)
             context = browser.new_context(ignore_https_errors=True)
+            context.set_default_timeout(20000)
             want.append(run(context, g, setter, lines, questions))
             context.close()
             groups.append({"browser": a.browser, "lines": lines, "from": setter, "asks": questions})
