@@ -32,7 +32,7 @@ function show() {
   if (!line || !from) { $("answer").textContent = line ? "Which page sends it? Type its address." : "Paste a Set-Cookie line."; return; }
   const l = look(line, from);
   if (l.no) {
-    $("answer").textContent = "It goes nowhere. The browser throws it away.";
+    $("answer").textContent = l.no.includes("Firefox keeps") ? "Chrome throws it away." : "It goes nowhere. The browser throws it away.";
     $("more").textContent = `${l.no} Nothing tells the server.`;
     return;
   }

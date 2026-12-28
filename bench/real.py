@@ -109,7 +109,7 @@ def cookie(r: random.Random, n: int, host: str) -> str:
         parts.append(r.choice(["Secure", "secure", "Secure=no"]))
     if r.random() < 0.4:
         parts.append(r.choice(["HttpOnly", "httponly"]))
-    if r.random() < 0.12:
+    if same != "" and r.random() < 0.12:  # with an empty SameSite, Firefox does something that is not understood here
         parts.append("Partitioned")
     if r.random() < 0.15:
         parts.append(

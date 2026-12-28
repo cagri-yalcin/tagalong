@@ -67,6 +67,14 @@ test("without SameSite: two minutes in Chrome", () => {
   assert.ok(goes(c, { ...ask, fresh: true }).yes);
 });
 
+test("where Firefox is different", () => {
+  const go = (line, ask) => goes(keep(line, FROM, "firefox").cookie, { to: FROM, from: "https://other.test/", ...ask }, "firefox").yes;
+  assert.ok(go("s=1; Path=/", { how: "post" }));
+  assert.ok(!go("s=1; Path=/; Secure; SameSite=None", { how: "part" }));
+  assert.ok(go("s=1; Path=/; SameSite=Strict", { how: "link", from: "http://blog.example.com/" }));
+  assert.ok(keep("s=1; Partitioned", FROM).no && keep("s=1; Partitioned", FROM, "firefox").cookie);
+});
+
 test("the line for a login", () => {
   const line = login(keep("__Secure-sid=1; Secure; Domain=example.com; Max-Age=60", FROM).cookie);
   assert.equal(line, "__Host-sid=1; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=60");

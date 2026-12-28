@@ -5,7 +5,7 @@ const OTHER = "https://other.test/";
 
 export function look(line, from) {
   const kept = keep(line, from);
-  if (kept.no) return kept;
+  if (kept.no) return { no: kept.no + (keep(line, from, "firefox").no ? "" : " Firefox keeps the cookie and passes over that word.") };
   const c = kept.cookie, url = new URL(from), site = siteOf(url.hostname);
   const inside = c.path === "/" ? "/" : c.path; // an address that the path allows
   const home = `${url.protocol}//${c.host}${inside}`, https = c.secure || url.protocol === "https:" ? `https://${c.host}${inside}` : home;

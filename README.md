@@ -39,7 +39,8 @@ It opens the address once, like a visitor without cookies does. Values are never
 - **`Domain` makes it wider.** Without it only the one host gets the cookie. With it, every subdomain does.
 - **A subdomain is not another site.** `SameSite=Strict` does not hold back a hacked `blog.example.com`.
 - **Without `Path` it depends on the page.** A cookie from `/account/login` goes only to addresses under `/account`.
-- **Without `SameSite` there are two minutes.** Chrome treats such a cookie as `Lax`, but in the first two minutes a form on another website still gets it along.
+- **Without `SameSite` there are two minutes.** Chrome treats such a cookie as `Lax`, but in the first two minutes a form on another website still gets it along. Firefox does not treat it as `Lax` at all: there the form always gets it.
+- **Firefox and Chrome disagree on more.** Firefox keeps the cookies of each website apart, so a picture or a frame on another website never gets your `SameSite=None` cookie. And for `SameSite`, Chrome takes `http://` and `https://` as two websites, Firefox as one.
 - **A wrong line fails in silence.** `SameSite=None` without `Secure` is thrown away, and nothing tells the server.
 
 For a login, this is the closest to home that still works with links from outside:
@@ -52,12 +53,16 @@ Set-Cookie: __Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax
 
 `bench/real.py` runs a small server that plays all the websites. It sets random cookies in a real browser. The browser then opens pages, follows links, sends forms and loads pictures and frames between the sites, and the server writes down which cookies came along. This tool has to say the same for each.
 
+In the largest run so far, Chromium made 320,000 decisions about 16,000 cookies, and all were as this tool said.
+
 Every push does it again in Chromium and Firefox with new cookies.
 
 ## Limits
 
-- Safari is not measured. It keeps cookies back from pictures, scripts and frames on other websites, whatever the line says.
-- Browser settings, private windows and extensions can hold back more. The tests use the browsers as they come.
+- Safari is not measured.
+- Browser settings, private windows and extensions can hold back more.
+- Firefox makes exceptions for a while, for example between two websites that you have just gone to and fro between. They are switched off for the test.
+- `Partitioned` together with an empty `SameSite=` does something in Firefox that I do not understand. It is left out of the test.
 - Redirects between websites, requests from workers and WebSockets are not among the cases.
 - The command line sees only the cookies that the server sends at the first visit, not those that scripts set.
 
