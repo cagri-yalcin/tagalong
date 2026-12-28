@@ -48,7 +48,7 @@ jobs:
           python-version: "3.13"
       - run: |
           python -m pip install playwright
-          playwright install --with-deps "$BROWSER"
+          playwright install "$BROWSER"
       - name: Random cookies, new ones on every push
         run: python bench/real.py --browser "$BROWSER" --groups 100 --seed "$GITHUB_RUN_NUMBER"
 
@@ -65,7 +65,7 @@ jobs:
           python-version: "3.13"
       - run: |
           python -m pip install playwright
-          playwright install --with-deps chromium
+          playwright install chromium
           npm install --no-save --ignore-scripts --prefix build/axe axe-core@4.14.1
       - run: python bench/check_page.py build/axe/node_modules/axe-core/axe.min.js
 
